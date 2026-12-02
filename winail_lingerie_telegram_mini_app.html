@@ -1,0 +1,1322 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Winail_lingerie — Каталог и конструктор нижнего белья</title>
+  <!-- Telegram WebApp SDK -->
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Cormorant Garamond & Manrope -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Manrope:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            wine: {
+              DEFAULT: '#5E0B0B',
+              dark: '#430606',
+              light: '#7A1616',
+              muted: '#8C3B3B',
+            },
+            ivory: {
+              DEFAULT: '#FAF7F5',
+              pure: '#FFFFFF',
+              warm: '#F3ECE8',
+              blush: '#EAE0DC',
+            },
+            bronze: '#B89778'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Manrope"', 'system-ui', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+
+  <style>
+    * {
+      -webkit-tap-highlight-color: transparent;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #FAF7F5;
+      color: #430606;
+      font-family: 'Manrope', sans-serif;
+      overflow-x: hidden;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Тонкий фирменный бордовый кант по краям экрана, как в PDF-каталоге */
+    .catalog-frame {
+      min-height: 100vh;
+      border-left: 3px solid #5E0B0B;
+      border-right: 3px solid #5E0B0B;
+      background-color: #FAF7F5;
+    }
+
+    /* Плавный скроллбар для фильтров */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Анимация появления экранов и модальных окон */
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+
+    .animate-fade {
+      animation: fadeIn 0.25s ease-out forwards;
+    }
+
+    .animate-sheet {
+      animation: slideUp 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    /* Текстура кружева для превью свотчей */
+    .lace-pattern-overlay {
+      background-image: radial-gradient(circle at 2px 2px, rgba(255,255,255,0.28) 1px, transparent 0),
+                        radial-gradient(circle at 6px 6px, rgba(0,0,0,0.12) 1px, transparent 0);
+      background-size: 8px 8px;
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="catalog-frame max-w-lg mx-auto pb-24 relative shadow-sm">
+    
+    <!-- Верхний колонтитул в стиле страниц каталога -->
+    <header class="sticky top-0 z-30 bg-[#FAF7F5]/95 backdrop-blur-md border-b border-wine/15 px-4 pt-3 pb-3">
+      <div class="flex items-center justify-between text-[11px] uppercase tracking-[0.22em] text-wine/75 font-medium mb-1">
+        <span>нижнее</span>
+        <span class="text-[10px] tracking-[0.15em] text-bronze">ручной пошив</span>
+        <span>белье</span>
+      </div>
+      <div class="flex items-center justify-between">
+        <div onclick="switchTab('catalog')" class="cursor-pointer">
+          <h1 class="font-serif text-3xl font-medium tracking-tight text-wine leading-none">
+            Winail_lingerie
+          </h1>
+          <p class="text-[11px] text-wine-muted mt-0.5 tracking-wide">каталог кружева и комплектов</p>
+        </div>
+
+        <button onclick="switchTab('cart')" class="relative p-2.5 rounded-full bg-white border border-wine/20 text-wine shadow-xs active:scale-95 transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
+          </svg>
+          <span id="header-cart-badge" class="hidden absolute -top-1 -right-1 w-5 h-5 rounded-full bg-wine text-white text-[10px] font-semibold flex items-center justify-center">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- ОСНОВНОЙ КОНТЕНТ -->
+    <main id="main-content" class="px-4 pt-4">
+      <!-- Рендерится динамически через JS -->
+    </main>
+
+    <!-- НИЖНЯЯ НАВИГАЦИЯ (Telegram Mini App Tab Bar) -->
+    <nav class="fixed bottom-0 left-0 right-0 z-40 max-w-lg mx-auto bg-white/95 backdrop-blur-md border-t border-wine/15 px-2 py-2 flex justify-around items-center">
+      <button onclick="switchTab('catalog')" id="nav-catalog" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-wine transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3.75 6A2.25 2.25 0 016 3.75h2.25A2.25 2.25 0 0110.5 6v2.25a2.25 2.25 0 01-2.25 2.25H6a2.25 2.25 0 01-2.25-2.25V6zM3.75 15.75A2.25 2.25 0 016 13.5h2.25a2.25 2.25 0 012.25 2.25V18a2.25 2.25 0 01-2.25 2.25H6A2.25 2.25 0 013.75 18v-2.25zM13.5 6a2.25 2.25 0 012.25-2.25H18A2.25 2.25 0 0120.25 6v2.25A2.25 2.25 0 0118 10.5h-2.25a2.25 2.25 0 01-2.25-2.25V6zM13.5 15.75a2.25 2.25 0 012.25-2.25H18a2.25 2.25 0 012.25 2.25V18A2.25 2.25 0 0118 20.25h-2.25A2.25 2.25 0 0113.5 18v-2.25z" />
+        </svg>
+        <span class="text-[11px] font-medium">Каталог</span>
+      </button>
+
+      <button onclick="switchTab('builder')" id="nav-builder" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-wine/55 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09zM18.259 8.715L18 9.75l-.259-1.035a3.375 3.375 0 00-2.455-2.456L14.25 6l1.036-.259a3.375 3.375 0 002.455-2.456L18 2.25l.259 1.035a3.375 3.375 0 002.456 2.456L21.75 6l-1.035.259a3.375 3.375 0 00-2.456 2.456z" />
+        </svg>
+        <span class="text-[11px] font-medium">Конструктор</span>
+      </button>
+
+      <button onclick="switchTab('info')" id="nav-info" class="nav-btn flex flex-col items-center justify-center py-1 px-3 rounded-xl text-wine/55 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 8.25c0-2.485-2.099-4.5-4.688-4.5-1.935 0-3.597 1.126-4.312 2.733-.715-1.607-2.377-2.733-4.313-2.733C5.1 3.75 3 5.765 3 8.25c0 7.22 9 12 9 12s9-4.78 9-12z" />
+        </svg>
+        <span class="text-[11px] font-medium">Инфо и пошив</span>
+      </button>
+
+      <button onclick="switchTab('cart')" id="nav-cart" class="nav-btn relative flex flex-col items-center justify-center py-1 px-3 rounded-xl text-wine/55 transition">
+        <svg class="w-5 h-5 mb-0.5" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
+        </svg>
+        <span class="text-[11px] font-medium">Корзина</span>
+        <span id="nav-cart-badge" class="hidden absolute top-0.5 right-2 w-4 h-4 rounded-full bg-wine text-white text-[9px] font-semibold flex items-center justify-center">0</span>
+      </button>
+    </nav>
+
+    <!-- МОДАЛЬНОЕ ОКНО КАРТОЧКИ ТОВАРА (Bottom Sheet) -->
+    <div id="product-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-end justify-center">
+      <div id="product-modal-sheet" class="bg-[#FAF7F5] w-full max-w-lg rounded-t-3xl max-h-[92vh] overflow-y-auto border-t-2 border-wine shadow-2xl animate-sheet">
+        <!-- Заполняется динамически -->
+      </div>
+    </div>
+
+    <!-- ВСПЛЫВАЮЩЕЕ УВЕДОМЛЕНИЕ (Toast) -->
+    <div id="toast" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 bg-wine text-white px-4 py-2.5 rounded-full text-xs font-medium shadow-lg opacity-0 pointer-events-none transition-opacity duration-200 flex items-center gap-2 whitespace-nowrap">
+      <span id="toast-text">Добавлено в корзину</span>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. ВЕКТОРНЫЕ ТЕХНИЧЕСКИЕ ЭСКИЗЫ (Точное воспроизведение силуэтов каталога)
+    // =========================================================================
+    const SKETCHES = {
+      // БЮСТГАЛЬТЕР КАМИЛЬ (чашка с вытачкой и удлиненным боковым лепестком)
+      bra_camil: (stroke = '#4A2C2C', fillTint = 'transparent') => `
+        <svg viewBox="0 0 240 155" class="w-full h-auto max-h-40 mx-auto" fill="none">
+          <!-- Бретели -->
+          <path d="M76 68 C73 45, 67 22, 63 8 L69 7 C74 22, 79 45, 81 67" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M164 68 C167 45, 173 22, 177 8 L171 7 C166 22, 161 45, 159 67" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Пояс и боковые детали -->
+          <path d="M44 96 L53 124 C78 128, 102 126, 120 120 C138 126, 162 128, 187 124 L196 96 L181 88 C172 108, 152 122, 132 118 L125 106 L115 106 L108 118 C88 122, 68 108, 59 88 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Левая чашка с вытачкой и удлиненным боковым лепестком -->
+          <path d="M59 88 C63 76, 70 70, 79 67 C94 72, 106 86, 115 106 L108 118 C88 122, 68 108, 59 88 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M79 67 C71 84, 73 104, 83 117" stroke="${stroke}" stroke-width="1.15"/>
+          <!-- Правая чашка -->
+          <path d="M181 88 C177 76, 170 70, 161 67 C146 72, 134 86, 125 106 L132 118 C152 122, 172 108, 181 88 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M161 67 C169 84, 167 104, 157 117" stroke="${stroke}" stroke-width="1.15"/>
+        </svg>
+      `,
+
+      // БЮСТГАЛЬТЕР БЕЛЛА (чашка с тремя вытачками)
+      bra_bella: (stroke = '#4A2C2C', fillTint = 'transparent') => `
+        <svg viewBox="0 0 240 155" class="w-full h-auto max-h-40 mx-auto" fill="none">
+          <!-- Бретели -->
+          <path d="M72 72 C70 48, 65 24, 61 9 L67 8 C71 24, 76 48, 77 70" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M168 72 C170 48, 175 24, 179 9 L173 8 C169 24, 164 48, 163 70" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Пояс -->
+          <path d="M47 96 L55 123 C80 127, 103 125, 120 119 C137 125, 160 127, 185 123 L193 96 L182 89 C172 108, 152 121, 131 117 L125 106 L115 106 L109 117 C88 121, 68 108, 58 89 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Левая чашка (Т-образная / 3 вытачки) -->
+          <path d="M58 89 C63 76, 70 71, 77 70 C94 73, 107 86, 115 106 L109 117 C88 121, 68 108, 58 89 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Горизонтальная верхняя линия вытачки -->
+          <path d="M64 82 C79 81, 95 85, 107 93" stroke="${stroke}" stroke-width="1.15"/>
+          <!-- Вертикальная и диагональная вытачки -->
+          <path d="M84 82 C82 95, 85 108, 91 118" stroke="${stroke}" stroke-width="1.15"/>
+          <path d="M98 87 C103 97, 104 107, 102 117" stroke="${stroke}" stroke-width="1.15"/>
+          <!-- Правая чашка (3 вытачки) -->
+          <path d="M182 89 C177 76, 170 71, 163 70 C146 73, 133 86, 125 106 L131 117 C152 121, 172 108, 182 89 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M176 82 C161 81, 145 85, 133 93" stroke="${stroke}" stroke-width="1.15"/>
+          <path d="M156 82 C158 95, 155 108, 149 118" stroke="${stroke}" stroke-width="1.15"/>
+          <path d="M142 87 C137 97, 136 107, 138 117" stroke="${stroke}" stroke-width="1.15"/>
+        </svg>
+      `,
+
+      // БЮСТГАЛЬТЕР АМЕЛИ (чашка с вытачкой)
+      bra_ameli: (stroke = '#4A2C2C', fillTint = 'transparent') => `
+        <svg viewBox="0 0 240 155" class="w-full h-auto max-h-40 mx-auto" fill="none">
+          <!-- Бретели -->
+          <path d="M72 72 C70 48, 65 24, 61 9 L67 8 C71 24, 76 48, 77 70" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M168 72 C170 48, 175 24, 179 9 L173 8 C169 24, 164 48, 163 70" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Пояс -->
+          <path d="M48 96 L56 123 C80 127, 103 125, 120 119 C137 125, 160 127, 184 123 L192 96 L182 90 C172 109, 152 121, 131 117 L125 107 L115 107 L109 117 C88 121, 68 109, 58 90 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Левая чашка с вертикальной вытачкой -->
+          <path d="M58 90 C63 77, 70 72, 77 70 C94 74, 107 87, 115 107 L109 117 C88 121, 68 109, 58 90 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M84 93 C84 102, 87 111, 93 118" stroke="${stroke}" stroke-width="1.15"/>
+          <!-- Правая чашка с вертикальной вытачкой -->
+          <path d="M182 90 C177 77, 170 72, 163 70 C146 74, 133 87, 125 107 L131 117 C152 121, 172 109, 182 90 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M156 93 C156 102, 153 111, 147 118" stroke="${stroke}" stroke-width="1.15"/>
+        </svg>
+      `,
+
+      // ВИД СЗАДИ БЮСТГАЛЬТЕРА (общий для карточки товара)
+      bra_back: (stroke = '#4A2C2C') => `
+        <svg viewBox="0 0 240 130" class="w-full h-auto max-h-32 mx-auto" fill="none">
+          <path d="M68 12 L74 11 L88 86 L82 87 Z" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M172 12 L166 11 L152 86 L158 87 Z" stroke="${stroke}" stroke-width="1.2"/>
+          <rect x="81" y="75" width="8" height="5" rx="1" stroke="${stroke}" stroke-width="1.2" fill="#FAF7F5"/>
+          <rect x="151" y="75" width="8" height="5" rx="1" stroke="${stroke}" stroke-width="1.2" fill="#FAF7F5"/>
+          <path d="M48 86 C64 88, 76 87, 86 81 C95 94, 105 97, 113 97 L113 110 C92 111, 70 113, 55 114 Z" stroke="${stroke}" stroke-width="1.2"/>
+          <path d="M192 86 C176 88, 164 87, 154 81 C145 94, 135 97, 127 97 L127 110 C148 111, 170 113, 185 114 Z" stroke="${stroke}" stroke-width="1.2"/>
+          <rect x="113" y="96" width="14" height="15" stroke="${stroke}" stroke-width="1.2"/>
+          <line x1="120" y1="96" x2="120" y2="111" stroke="${stroke}" stroke-width="1.1"/>
+        </svg>
+      `,
+
+      // ТРУСИКИ ХЛОЯ (стринги на регуляторах с V-образным вырезом спереди)
+      panty_chloe: (stroke = '#4A2C2C', fillTint = 'transparent') => `
+        <svg viewBox="0 0 240 140" class="w-full h-auto max-h-36 mx-auto" fill="none">
+          <!-- Бретели-регуляторы по бокам -->
+          <path d="M48 14 L52 12 L61 28 L57 31 Z" stroke="${stroke}" stroke-width="1.2" fill="${fillTint}"/>
+          <path d="M192 14 L188 12 L179 28 L183 31 Z" stroke="${stroke}" stroke-width="1.2" fill="${fillTint}"/>
+          <!-- Передняя деталь с запахом V-выреза -->
+          <path d="M57 31 C78 44, 100 56, 120 65 C107 72, 96 78, 91 81 C81 61, 69 44, 57 31 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <path d="M183 31 C156 47, 124 63, 91 81 C102 101, 109 118, 112 130 L128 130 C134 103, 154 64, 183 31 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Ластовица -->
+          <line x1="110" y1="120" x2="130" y2="120" stroke="${stroke}" stroke-width="1.1"/>
+        </svg>
+      `,
+
+      // ТРУСИКИ СЕЛИН (бразилиано на средней посадке)
+      panty_celine: (stroke = '#4A2C2C', fillTint = 'transparent') => `
+        <svg viewBox="0 0 240 140" class="w-full h-auto max-h-36 mx-auto" fill="none">
+          <path d="M54 18 C96 25, 144 25, 186 18 L193 38 C163 58, 142 92, 132 130 L108 130 C98 92, 77 58, 47 38 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <line x1="106" y1="121" x2="134" y2="121" stroke="${stroke}" stroke-width="1.1"/>
+        </svg>
+      `,
+
+      // ТРУСИКИ ЭЛЕН (бразилиано на средней посадке с V-образным вырезом)
+      panty_elen: (stroke = '#4A2C2C', fillTint = 'transparent') => `
+        <svg viewBox="0 0 240 140" class="w-full h-auto max-h-36 mx-auto" fill="none">
+          <!-- Левый пояс с запахом -->
+          <path d="M53 18 L120 51 L106 58 L46 32 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <!-- Основная передняя деталь с V-вырезом -->
+          <path d="M187 18 L194 32 C164 53, 142 90, 131 130 L109 130 C102 103, 93 82, 82 68 C115 52, 152 35, 187 18 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <line x1="107" y1="121" x2="133" y2="121" stroke="${stroke}" stroke-width="1.1"/>
+        </svg>
+      `,
+
+      // ТРУСИКИ СОФИ (стринги на регуляторах)
+      panty_sofi: (stroke = '#4A2C2C', fillTint = 'transparent') => `
+        <svg viewBox="0 0 240 140" class="w-full h-auto max-h-36 mx-auto" fill="none">
+          <!-- Боковые регуляторы -->
+          <path d="M47 22 L53 17 L61 25 L55 30 Z" stroke="${stroke}" stroke-width="1.2" fill="${fillTint}"/>
+          <path d="M193 22 L187 17 L179 25 L185 30 Z" stroke="${stroke}" stroke-width="1.2" fill="${fillTint}"/>
+          <!-- Передний треугольник -->
+          <path d="M58 27 C98 37, 142 37, 182 27 C154 55, 136 92, 129 130 L111 130 C104 92, 86 55, 58 27 Z" stroke="${stroke}" stroke-width="1.3" fill="${fillTint}"/>
+          <line x1="110" y1="121" x2="130" y2="121" stroke="${stroke}" stroke-width="1.1"/>
+        </svg>
+      `
+    };
+
+    // Функция отрисовки комбинированного или одиночного эскиза
+    function renderProductSketch(item, fillTint = 'transparent', compact = false) {
+      const stroke = '#4A2C2C';
+      if (item.category === 'sets') {
+        const braHtml = SKETCHES[item.braSketch](stroke, fillTint);
+        const pantyHtml = SKETCHES[item.pantySketch](stroke, fillTint);
+        return `
+          <div class="flex flex-col items-center justify-center ${compact ? 'gap-0.5 py-1' : 'gap-1 py-2'}">
+            <div class="${compact ? 'w-32' : 'w-48'}">${braHtml}</div>
+            <div class="${compact ? 'w-32 -mt-2' : 'w-48 -mt-3'}">${pantyHtml}</div>
+          </div>
+        `;
+      }
+      return `
+        <div class="flex items-center justify-center ${compact ? 'py-2' : 'py-3'}">
+          <div class="${compact ? 'w-36' : 'w-52'}">${SKETCHES[item.sketch](stroke, fillTint)}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 2. ДАННЫЕ КАТАЛОГА, КРУЖЕВА И ОТТЕНКОВ (Из PDF-каталога Winail_lingerie)
+    // =========================================================================
+    const CATALOG = [
+      // Готовые комплекты
+      {
+        id: 'set-noir',
+        name: 'Нуар',
+        category: 'sets',
+        categoryLabel: 'Готовый комплект',
+        price: 3600,
+        shortDesc: 'бюстгальтер с чашкой с вытачкой и удлиненным боковым лепестком и бразилиано с V-образным вырезом',
+        composition: 'Бюстгальтер «Камиль» + бразилиано «Элен»',
+        braSketch: 'bra_camil',
+        pantySketch: 'panty_elen',
+        hasBackView: true,
+        badge: 'Хит каталога'
+      },
+      {
+        id: 'set-ruby',
+        name: 'Руби',
+        category: 'sets',
+        categoryLabel: 'Готовый комплект',
+        price: 3500,
+        shortDesc: 'бюстгальтер с чашкой с тремя вытачками и стринги на регуляторах',
+        composition: 'Бюстгальтер «Белла» + стринги «Софи»',
+        braSketch: 'bra_bella',
+        pantySketch: 'panty_sofi',
+        hasBackView: true,
+        badge: 'Выбор бренда'
+      },
+      {
+        id: 'set-luna',
+        name: 'Луна',
+        category: 'sets',
+        categoryLabel: 'Готовый комплект',
+        price: 3600,
+        shortDesc: 'бюстгальтер с чашкой с тремя вытачками и стринги на регуляторах с V-образным вырезом спереди',
+        composition: 'Бюстгальтер «Белла» + стринги «Хлоя»',
+        braSketch: 'bra_bella',
+        pantySketch: 'panty_chloe',
+        hasBackView: true,
+        badge: null
+      },
+      {
+        id: 'set-belle',
+        name: 'Бель',
+        category: 'sets',
+        categoryLabel: 'Готовый комплект',
+        price: 3400,
+        shortDesc: 'бюстгальтер с чашкой с тремя вытачками и бразилиано на средней посадке',
+        composition: 'Бюстгальтер «Белла» + бразилиано «Селин»',
+        braSketch: 'bra_bella',
+        pantySketch: 'panty_celine',
+        hasBackView: true,
+        badge: null
+      },
+
+      // Бюстгальтеры
+      {
+        id: 'bra-camil',
+        name: 'Камиль',
+        category: 'bras',
+        categoryLabel: 'Бюстгальтер',
+        price: 2400,
+        shortDesc: 'бюстгальтер с чашкой с вытачкой и удлиненным боковым лепестком',
+        composition: 'Индивидуальный пошив на косточках с регуляторами бретелей',
+        sketch: 'bra_camil',
+        hasBackView: true,
+        badge: null
+      },
+      {
+        id: 'bra-bella',
+        name: 'Белла',
+        category: 'bras',
+        categoryLabel: 'Бюстгальтер',
+        price: 2500,
+        shortDesc: 'бюстгальтер с чашкой с тремя вытачками',
+        composition: 'Идеальная анатомическая посадка и поддержка груди',
+        sketch: 'bra_bella',
+        hasBackView: true,
+        badge: 'Популярная модель'
+      },
+      {
+        id: 'bra-ameli',
+        name: 'Амели',
+        category: 'bras',
+        categoryLabel: 'Бюстгальтер',
+        price: 2300,
+        shortDesc: 'бюстгальтер с чашкой с вытачкой',
+        composition: 'Лаконичная классическая чашка с вертикальной вытачкой',
+        sketch: 'bra_ameli',
+        hasBackView: true,
+        badge: null
+      },
+
+      // Трусики
+      {
+        id: 'panty-chloe',
+        name: 'Хлоя',
+        category: 'panties',
+        categoryLabel: 'Трусики',
+        price: 1200,
+        shortDesc: 'стринги на регуляторах с V-образным вырезом спереди',
+        composition: 'Эффектный V-образный крой, визуально удлиняющий силуэт',
+        sketch: 'panty_chloe',
+        hasBackView: false,
+        badge: null
+      },
+      {
+        id: 'panty-celine',
+        name: 'Селин',
+        category: 'panties',
+        categoryLabel: 'Трусики',
+        price: 1300,
+        shortDesc: 'бразилиано на средней посадке',
+        composition: 'Мягкая комфортная посадка и деликатное прилегание',
+        sketch: 'panty_celine',
+        hasBackView: false,
+        badge: null
+      },
+      {
+        id: 'panty-elen',
+        name: 'Элен',
+        category: 'panties',
+        categoryLabel: 'Трусики',
+        price: 1500,
+        shortDesc: 'бразилиано на средней посадке с V-образным вырезом',
+        composition: 'Комфорт бразилиано в сочетании с акцентным V-вырезом',
+        sketch: 'panty_elen',
+        hasBackView: false,
+        badge: null
+      },
+      {
+        id: 'panty-sofi',
+        name: 'Софи',
+        category: 'panties',
+        categoryLabel: 'Трусики',
+        price: 1100,
+        shortDesc: 'стринги на регуляторах',
+        composition: 'Невесомые классические стринги с регулировкой объема',
+        sketch: 'panty_sofi',
+        hasBackView: false,
+        badge: null
+      }
+    ];
+
+    const LACE_TYPES = [
+      { id: 'chantilly-1-1', name: 'Шантильи 1.1', desc: 'Нежное тонкое кружево с реснитчатым краем' },
+      { id: 'chantilly-1-2', name: 'Шантильи 1.2 (цветочное)', desc: 'Выразительный цветочный узор шантильи' },
+      { id: 'french-eyelash', name: 'Французское ресничное', desc: 'Изысканное кружево с деликатными ресничками' },
+      { id: 'elastic-mesh', name: 'Эластичная сетка', desc: 'Невесомая полупрозрачная микросетка' },
+      { id: 'openwork', name: 'Ажурное кружево', desc: 'Классическое фактурное эластичное кружево' }
+    ];
+
+    const LACE_COLORS = [
+      { id: 'wine', name: 'Бордо / Вино', hex: '#5E0B0B', tint: 'rgba(94, 11, 11, 0.14)' },
+      { id: 'black', name: 'Классический черный', hex: '#1A1A1A', tint: 'rgba(26, 26, 26, 0.14)' },
+      { id: 'ivory', name: 'Молочный / Айвори', hex: '#F2EAE0', tint: 'rgba(242, 234, 224, 0.45)' },
+      { id: 'nude', name: 'Пудровый нюд', hex: '#DFC5B8', tint: 'rgba(223, 197, 184, 0.28)' },
+      { id: 'emerald', name: 'Изумрудный', hex: '#1B4332', tint: 'rgba(27, 67, 50, 0.14)' },
+      { id: 'dusty-rose', name: 'Пыльная роза', hex: '#B5838D', tint: 'rgba(181, 131, 141, 0.2)' }
+    ];
+
+    const SIZES = [
+      { id: 'XS', label: 'XS' },
+      { id: 'S', label: 'S' },
+      { id: 'M', label: 'M' },
+      { id: 'L', label: 'L' },
+      { id: 'custom-measures', label: 'По индивидуальным меркам с Вероникой' }
+    ];
+
+    // =========================================================================
+    // 3. СОСТОЯНИЕ ПРИЛОЖЕНИЯ (State)
+    // =========================================================================
+    let state = {
+      activeTab: 'catalog', // 'catalog' | 'builder' | 'info' | 'cart'
+      catalogFilter: 'all', // 'all' | 'sets' | 'bras' | 'panties'
+      modalItem: null,
+      modalViewBack: false,
+      modalLace: LACE_TYPES[0].id,
+      modalColor: LACE_COLORS[0].id,
+      modalSize: 'S',
+      builder: {
+        braId: 'bra-bella', // или 'none'
+        pantyId: 'panty-chloe', // или 'none'
+        laceId: LACE_TYPES[0].id,
+        colorId: LACE_COLORS[0].id,
+        sizeId: 'S'
+      },
+      cart: [],
+      checkout: {
+        name: '',
+        contact: '',
+        comment: ''
+      }
+    };
+
+    // Инициализация Telegram WebApp
+    const tg = window.Telegram && window.Telegram.WebApp ? window.Telegram.WebApp : null;
+    if (tg) {
+      tg.ready();
+      tg.expand();
+      if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+        const u = tg.initDataUnsafe.user;
+        state.checkout.name = [u.first_name, u.last_name].filter(Boolean).join(' ');
+        if (u.username) state.checkout.contact = '@' + u.username;
+      }
+    }
+
+    function triggerHaptic(type = 'light') {
+      if (tg && tg.HapticFeedback) {
+        if (type === 'success') tg.HapticFeedback.notificationOccurred('success');
+        else tg.HapticFeedback.impactOccurred(type);
+      }
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      document.getElementById('toast-text').textContent = message;
+      toast.classList.remove('opacity-0');
+      toast.classList.add('opacity-100');
+      setTimeout(() => {
+        toast.classList.remove('opacity-100');
+        toast.classList.add('opacity-0');
+      }, 2200);
+    }
+
+    // =========================================================================
+    // 4. НАВИГАЦИЯ И ОБНОВЛЕНИЕ ИНТЕРФЕЙСА
+    // =========================================================================
+    function switchTab(tab) {
+      triggerHaptic('light');
+      state.activeTab = tab;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // Подсветка кнопок нижней панели
+      ['catalog', 'builder', 'info', 'cart'].forEach(t => {
+        const btn = document.getElementById(`nav-${t}`);
+        if (t === tab) {
+          btn.classList.remove('text-wine/55');
+          btn.classList.add('text-wine', 'bg-ivory-warm');
+        } else {
+          btn.classList.add('text-wine/55');
+          btn.classList.remove('text-wine', 'bg-ivory-warm');
+        }
+      });
+
+      renderApp();
+    }
+
+    function updateCartBadges() {
+      const totalCount = state.cart.reduce((sum, item) => sum + item.qty, 0);
+      const headerBadge = document.getElementById('header-cart-badge');
+      const navBadge = document.getElementById('nav-cart-badge');
+
+      if (totalCount > 0) {
+        headerBadge.textContent = totalCount;
+        navBadge.textContent = totalCount;
+        headerBadge.classList.remove('hidden');
+        navBadge.classList.remove('hidden');
+      } else {
+        headerBadge.classList.add('hidden');
+        navBadge.classList.add('hidden');
+      }
+    }
+
+    function renderApp() {
+      updateCartBadges();
+      const container = document.getElementById('main-content');
+
+      if (state.activeTab === 'catalog') {
+        container.innerHTML = renderCatalogView();
+      } else if (state.activeTab === 'builder') {
+        container.innerHTML = renderBuilderView();
+      } else if (state.activeTab === 'info') {
+        container.innerHTML = renderInfoView();
+      } else if (state.activeTab === 'cart') {
+        container.innerHTML = renderCartView();
+      }
+    }
+
+    // =========================================================================
+    // 5. ЭКРАН 1: КАТАЛОГ ИЗДЕЛИЙ И КОМПЛЕКТОВ
+    // =========================================================================
+    function setCatalogFilter(filter) {
+      triggerHaptic('light');
+      state.catalogFilter = filter;
+      renderApp();
+    }
+
+    function renderCatalogView() {
+      const filters = [
+        { id: 'all', label: 'Все модели' },
+        { id: 'sets', label: 'Комплекты' },
+        { id: 'bras', label: 'Бюстгальтеры' },
+        { id: 'panties', label: 'Трусики' }
+      ];
+
+      const filteredItems = state.catalogFilter === 'all'
+        ? CATALOG
+        : CATALOG.filter(i => i.category === state.catalogFilter);
+
+      return `
+        <div class="animate-fade">
+          <!-- Баннер конструктора -->
+          <div onclick="switchTab('builder')" class="mb-4 p-4 rounded-2xl bg-wine text-white relative overflow-hidden cursor-pointer shadow-sm active:scale-[0.99] transition">
+            <div class="relative z-10 flex items-center justify-between gap-3">
+              <div>
+                <span class="inline-block text-[10px] uppercase tracking-[0.2em] text-white/75 mb-1">Индивидуальный комплект</span>
+                <h2 class="font-serif text-2xl leading-tight">Соберите свой комплект мечты</h2>
+                <p class="text-xs text-white/85 mt-1">Выберите бюстгальтер, трусики и кружево шантильи</p>
+              </div>
+              <div class="w-10 h-10 rounded-full bg-white/15 flex items-center justify-center shrink-0">
+                <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+                </svg>
+              </div>
+            </div>
+          </div>
+
+          <!-- Фильтры категорий -->
+          <div class="flex gap-2 overflow-x-auto no-scrollbar pb-3 mb-2">
+            ${filters.map(f => `
+              <button onclick="setCatalogFilter('${f.id}')"
+                class="px-4 py-2 rounded-full text-xs font-medium whitespace-nowrap transition border ${
+                  state.catalogFilter === f.id
+                    ? 'bg-wine text-white border-wine shadow-xs'
+                    : 'bg-white text-wine border-wine/20 hover:border-wine/40'
+                }">
+                ${f.label}
+              </button>
+            `).join('')}
+          </div>
+
+          <!-- Сетка товаров -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5 pb-6">
+            ${filteredItems.map(item => `
+              <div onclick="openProductModal('${item.id}')"
+                class="bg-white rounded-2xl border border-wine/15 p-4 flex flex-col justify-between cursor-pointer hover:border-wine/40 transition active:scale-[0.99] shadow-2xs relative">
+                
+                ${item.badge ? `
+                  <span class="absolute top-3 left-3 text-[10px] tracking-wider uppercase px-2.5 py-0.5 rounded-full bg-ivory-warm text-wine font-medium">
+                    ${item.badge}
+                  </span>
+                ` : ''}
+
+                <span class="self-end text-[10px] uppercase tracking-widest text-wine/50">
+                  ${item.categoryLabel}
+                </span>
+
+                <!-- Векторный технический эскиз -->
+                <div class="my-2 min-h-[135px] flex items-center justify-center">
+                  ${renderProductSketch(item, 'transparent', true)}
+                </div>
+
+                <!-- Название, описание и цена в стиле каталога -->
+                <div class="text-center mt-1">
+                  <h3 class="font-serif text-3xl text-wine font-normal tracking-tight">${item.name}</h3>
+                  <p class="text-xs text-wine-muted leading-relaxed mt-1 line-clamp-2">
+                    (${item.shortDesc})
+                  </p>
+                  <div class="mt-3 pt-2.5 border-t border-wine/10 flex items-center justify-between">
+                    <span class="font-serif text-xl text-wine font-medium">${item.price.toLocaleString('ru-RU')} руб</span>
+                    <span class="text-xs font-medium text-white bg-wine px-3.5 py-1.5 rounded-full">
+                      Выбрать
+                    </span>
+                  </div>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 6. МОДАЛЬНОЕ ОКНО ДЕТАЛЕЙ ТОВАРА (Выбор кружева, цвета и размера)
+    // =========================================================================
+    function openProductModal(itemId) {
+      triggerHaptic('light');
+      const item = CATALOG.find(i => i.id === itemId);
+      if (!item) return;
+
+      state.modalItem = item;
+      state.modalViewBack = false;
+      renderProductModal();
+
+      const modal = document.getElementById('product-modal');
+      modal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeProductModal() {
+      const modal = document.getElementById('product-modal');
+      modal.classList.add('hidden');
+      document.body.style.overflow = '';
+      state.modalItem = null;
+    }
+
+    function toggleModalBackView(showBack) {
+      triggerHaptic('light');
+      state.modalViewBack = showBack;
+      renderProductModal();
+    }
+
+    function selectModalOption(type, value) {
+      triggerHaptic('light');
+      if (type === 'lace') state.modalLace = value;
+      if (type === 'color') state.modalColor = value;
+      if (type === 'size') state.modalSize = value;
+      renderProductModal();
+    }
+
+    function renderProductModal() {
+      const item = state.modalItem;
+      if (!item) return;
+
+      const selectedColorObj = LACE_COLORS.find(c => c.id === state.modalColor) || LACE_COLORS[0];
+      const sheet = document.getElementById('product-modal-sheet');
+
+      sheet.innerHTML = `
+        <div class="p-5 pb-8">
+          <!-- Шапка модального окна -->
+          <div class="flex items-center justify-between mb-2">
+            <span class="text-[11px] uppercase tracking-[0.2em] text-wine/60">${item.categoryLabel}</span>
+            <button onclick="closeProductModal()" class="w-8 h-8 rounded-full bg-white border border-wine/15 flex items-center justify-center text-wine">
+              ✕
+            </button>
+          </div>
+
+          <!-- Область технического эскиза -->
+          <div class="bg-white rounded-2xl border border-wine/15 p-4 mb-4 relative">
+            <div class="min-h-[175px] flex items-center justify-center">
+              ${state.modalViewBack
+                ? SKETCHES.bra_back('#4A2C2C')
+                : renderProductSketch(item, selectedColorObj.tint, false)
+              }
+            </div>
+
+            ${item.hasBackView ? `
+              <div class="flex justify-center gap-2 mt-2">
+                <button onclick="toggleModalBackView(false)"
+                  class="px-3 py-1 rounded-full text-[11px] font-medium transition ${!state.modalViewBack ? 'bg-wine text-white' : 'bg-ivory-warm text-wine'}">
+                  Вид спереди
+                </button>
+                <button onclick="toggleModalBackView(true)"
+                  class="px-3 py-1 rounded-full text-[11px] font-medium transition ${state.modalViewBack ? 'bg-wine text-white' : 'bg-ivory-warm text-wine'}">
+                  Спинка / застежка
+                </button>
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- Название и описание -->
+          <div class="text-center mb-5">
+            <h2 class="font-serif text-4xl text-wine">${item.name}</h2>
+            <p class="text-xs text-wine-muted mt-1 leading-relaxed">(${item.shortDesc})</p>
+            <p class="text-[11px] text-bronze mt-1 font-medium">${item.composition}</p>
+            <div class="font-serif text-2xl text-wine font-semibold mt-2">${item.price.toLocaleString('ru-RU')} руб</div>
+          </div>
+
+          <!-- Шаг 1: Выбор вида кружева -->
+          <div class="mb-4">
+            <label class="block text-xs uppercase tracking-wider text-wine/75 font-semibold mb-2">
+              1. Выберите вид кружева
+            </label>
+            <div class="grid grid-cols-1 gap-2">
+              ${LACE_TYPES.map(lace => `
+                <button onclick="selectModalOption('lace', '${lace.id}')"
+                  class="text-left px-3.5 py-2.5 rounded-xl border transition flex items-center justify-between ${
+                    state.modalLace === lace.id
+                      ? 'bg-wine text-white border-wine'
+                      : 'bg-white text-wine border-wine/15'
+                  }">
+                  <div>
+                    <div class="text-xs font-semibold">${lace.name}</div>
+                    <div class="text-[11px] ${state.modalLace === lace.id ? 'text-white/80' : 'text-wine-muted'}">${lace.desc}</div>
+                  </div>
+                  <div class="w-4 h-4 rounded-full border flex items-center justify-center ${state.modalLace === lace.id ? 'border-white' : 'border-wine/30'}">
+                    ${state.modalLace === lace.id ? '<div class="w-2 h-2 rounded-full bg-white"></div>' : ''}
+                  </div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Шаг 2: Выбор цвета кружева -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-2">
+              <label class="text-xs uppercase tracking-wider text-wine/75 font-semibold">2. Оттенок кружева</label>
+              <span class="text-xs text-wine font-medium">${selectedColorObj.name}</span>
+            </div>
+            <div class="grid grid-cols-6 gap-2.5">
+              ${LACE_COLORS.map(c => `
+                <button onclick="selectModalOption('color', '${c.id}')" title="${c.name}"
+                  class="flex flex-col items-center gap-1 group">
+                  <div class="w-10 h-10 rounded-full lace-pattern-overlay border-2 transition ${
+                    state.modalColor === c.id ? 'border-wine scale-110 shadow-md' : 'border-wine/20'
+                  }" style="background-color: ${c.hex};"></div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Шаг 3: Выбор размера -->
+          <div class="mb-6">
+            <label class="block text-xs uppercase tracking-wider text-wine/75 font-semibold mb-2">
+              3. Размер изделия
+            </label>
+            <div class="flex flex-wrap gap-2">
+              ${SIZES.map(sz => `
+                <button onclick="selectModalOption('size', '${sz.id}')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-medium border transition ${
+                    state.modalSize === sz.id
+                      ? 'bg-wine text-white border-wine'
+                      : 'bg-white text-wine border-wine/20'
+                  }">
+                  ${sz.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Кнопка добавления в корзину -->
+          <button onclick="addModalItemToCart()"
+            class="w-full py-3.5 rounded-2xl bg-wine text-white font-medium text-sm shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2">
+            <span>Добавить в корзину — ${item.price.toLocaleString('ru-RU')} ₽</span>
+          </button>
+        </div>
+      `;
+    }
+
+    function addModalItemToCart() {
+      const item = state.modalItem;
+      if (!item) return;
+
+      const lace = LACE_TYPES.find(l => l.id === state.modalLace);
+      const color = LACE_COLORS.find(c => c.id === state.modalColor);
+      const size = SIZES.find(s => s.id === state.modalSize);
+
+      addToCart({
+        uid: `${item.id}-${lace.id}-${color.id}-${size.id}`,
+        title: `${item.categoryLabel} «${item.name}»`,
+        subtitle: item.shortDesc,
+        laceName: lace.name,
+        colorName: color.name,
+        colorHex: color.hex,
+        sizeLabel: size.label,
+        price: item.price,
+        qty: 1
+      });
+
+      closeProductModal();
+    }
+
+    // =========================================================================
+    // 7. ЭКРАН 2: ИНТЕРАКТИВНЫЙ КОНСТРУКТОР КОМПЛЕКТА
+    // =========================================================================
+    function updateBuilder(field, value) {
+      triggerHaptic('light');
+      state.builder[field] = value;
+      renderApp();
+    }
+
+    function renderBuilderView() {
+      const bras = CATALOG.filter(i => i.category === 'bras');
+      const panties = CATALOG.filter(i => i.category === 'panties');
+
+      const selectedBra = bras.find(b => b.id === state.builder.braId) || null;
+      const selectedPanty = panties.find(p => p.id === state.builder.pantyId) || null;
+      const selectedLace = LACE_TYPES.find(l => l.id === state.builder.laceId) || LACE_TYPES[0];
+      const selectedColor = LACE_COLORS.find(c => c.id === state.builder.colorId) || LACE_COLORS[0];
+      const selectedSize = SIZES.find(s => s.id === state.builder.sizeId) || SIZES[1];
+
+      const totalPrice = (selectedBra ? selectedBra.price : 0) + (selectedPanty ? selectedPanty.price : 0);
+
+      return `
+        <div class="animate-fade pb-6">
+          <div class="text-center mb-4">
+            <span class="text-[10px] uppercase tracking-[0.22em] text-bronze font-semibold">индивидуальное сочетание</span>
+            <h2 class="font-serif text-3xl text-wine">Конструктор комплекта</h2>
+            <p class="text-xs text-wine-muted mt-1">Соедините любимую модель верха, низа и кружево</p>
+          </div>
+
+          <!-- Живое превью собираемого комплекта -->
+          <div class="bg-white rounded-2xl border border-wine/20 p-4 mb-5 shadow-xs">
+            <div class="flex items-center justify-between text-[11px] text-wine/65 mb-1">
+              <span>Предпросмотр эскиза</span>
+              <span class="flex items-center gap-1.5 font-medium text-wine">
+                <span class="w-3 h-3 rounded-full inline-block border border-wine/30" style="background-color: ${selectedColor.hex}"></span>
+                ${selectedLace.name}
+              </span>
+            </div>
+
+            <div class="min-h-[190px] flex flex-col items-center justify-center py-2">
+              ${selectedBra ? `<div class="w-44">${SKETCHES[selectedBra.sketch]('#4A2C2C', selectedColor.tint)}</div>` : ''}
+              ${selectedPanty ? `<div class="w-44 ${selectedBra ? '-mt-3' : ''}">${SKETCHES[selectedPanty.sketch]('#4A2C2C', selectedColor.tint)}</div>` : ''}
+              ${!selectedBra && !selectedPanty ? `<p class="text-xs text-wine-muted py-12">Выберите хотя бы одно изделие ниже</p>` : ''}
+            </div>
+
+            <div class="text-center border-t border-wine/10 pt-2.5 mt-1">
+              <div class="font-serif text-xl text-wine">
+                ${[
+                  selectedBra ? `Бюстгальтер «${selectedBra.name}»` : null,
+                  selectedPanty ? `Трусики «${selectedPanty.name}»` : null
+                ].filter(Boolean).join(' + ') || 'Комплект не выбран'}
+              </div>
+              <div class="text-xs text-wine-muted mt-0.5">
+                Кружево: ${selectedLace.name} • Цвет: ${selectedColor.name}
+              </div>
+            </div>
+          </div>
+
+          <!-- Шаг 1: Бюстгальтер -->
+          <div class="mb-5">
+            <h3 class="text-xs uppercase tracking-wider text-wine font-semibold mb-2">1. Выберите бюстгальтер</h3>
+            <div class="grid grid-cols-2 gap-2">
+              ${bras.map(b => `
+                <button onclick="updateBuilder('braId', '${b.id}')"
+                  class="p-3 rounded-xl border text-left transition ${
+                    state.builder.braId === b.id ? 'bg-wine text-white border-wine' : 'bg-white text-wine border-wine/15'
+                  }">
+                  <div class="font-serif text-xl leading-none">${b.name}</div>
+                  <div class="text-[10px] mt-1 line-clamp-1 ${state.builder.braId === b.id ? 'text-white/80' : 'text-wine-muted'}">${b.shortDesc}</div>
+                  <div class="text-xs font-semibold mt-1.5">${b.price} ₽</div>
+                </button>
+              `).join('')}
+              <button onclick="updateBuilder('braId', 'none')"
+                class="p-3 rounded-xl border text-left transition flex flex-col justify-center ${
+                  state.builder.braId === 'none' ? 'bg-wine text-white border-wine' : 'bg-white text-wine border-wine/15'
+                }">
+                <div class="font-serif text-lg">Без бюстгальтера</div>
+                <div class="text-[10px] mt-0.5 ${state.builder.braId === 'none' ? 'text-white/80' : 'text-wine-muted'}">Заказать только трусики</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Шаг 2: Трусики -->
+          <div class="mb-5">
+            <h3 class="text-xs uppercase tracking-wider text-wine font-semibold mb-2">2. Выберите трусики</h3>
+            <div class="grid grid-cols-2 gap-2">
+              ${panties.map(p => `
+                <button onclick="updateBuilder('pantyId', '${p.id}')"
+                  class="p-3 rounded-xl border text-left transition ${
+                    state.builder.pantyId === p.id ? 'bg-wine text-white border-wine' : 'bg-white text-wine border-wine/15'
+                  }">
+                  <div class="font-serif text-xl leading-none">${p.name}</div>
+                  <div class="text-[10px] mt-1 line-clamp-1 ${state.builder.pantyId === p.id ? 'text-white/80' : 'text-wine-muted'}">${p.shortDesc}</div>
+                  <div class="text-xs font-semibold mt-1.5">${p.price} ₽</div>
+                </button>
+              `).join('')}
+              <button onclick="updateBuilder('pantyId', 'none')"
+                class="p-3 rounded-xl border text-left transition flex flex-col justify-center col-span-2 ${
+                  state.builder.pantyId === 'none' ? 'bg-wine text-white border-wine' : 'bg-white text-wine border-wine/15'
+                }">
+                <div class="font-serif text-lg">Без трусиков (только бюстгальтер)</div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Шаг 3: Кружево и оттенок -->
+          <div class="mb-5">
+            <h3 class="text-xs uppercase tracking-wider text-wine font-semibold mb-2">3. Вид и цвет кружева</h3>
+            <div class="flex gap-2 overflow-x-auto no-scrollbar pb-2 mb-3">
+              ${LACE_TYPES.map(l => `
+                <button onclick="updateBuilder('laceId', '${l.id}')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-medium whitespace-nowrap border transition ${
+                    state.builder.laceId === l.id ? 'bg-wine text-white border-wine' : 'bg-white text-wine border-wine/15'
+                  }">
+                  ${l.name}
+                </button>
+              `).join('')}
+            </div>
+
+            <div class="bg-white p-3 rounded-2xl border border-wine/15">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs text-wine-muted">Оттенок:</span>
+                <span class="text-xs font-semibold text-wine">${selectedColor.name}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                ${LACE_COLORS.map(c => `
+                  <button onclick="updateBuilder('colorId', '${c.id}')" title="${c.name}"
+                    class="w-10 h-10 rounded-full lace-pattern-overlay border-2 transition ${
+                      state.builder.colorId === c.id ? 'border-wine scale-110 shadow-sm' : 'border-wine/20'
+                    }" style="background-color: ${c.hex};"></button>
+                `).join('')}
+              </div>
+            </div>
+          </div>
+
+          <!-- Шаг 4: Размер -->
+          <div class="mb-6">
+            <h3 class="text-xs uppercase tracking-wider text-wine font-semibold mb-2">4. Размер</h3>
+            <div class="flex flex-wrap gap-2">
+              ${SIZES.map(sz => `
+                <button onclick="updateBuilder('sizeId', '${sz.id}')"
+                  class="px-3.5 py-2 rounded-xl text-xs font-medium border transition ${
+                    state.builder.sizeId === sz.id ? 'bg-wine text-white border-wine' : 'bg-white text-wine border-wine/20'
+                  }">
+                  ${sz.label}
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <!-- Итоговая кнопка конструктора -->
+          <button onclick="addCustomSetToCart()" ${totalPrice === 0 ? 'disabled' : ''}
+            class="w-full py-3.5 rounded-2xl bg-wine text-white font-medium text-sm shadow-md active:scale-[0.99] transition disabled:opacity-40">
+            Добавить в корзину — ${totalPrice.toLocaleString('ru-RU')} ₽
+          </button>
+        </div>
+      `;
+    }
+
+    function addCustomSetToCart() {
+      const bras = CATALOG.filter(i => i.category === 'bras');
+      const panties = CATALOG.filter(i => i.category === 'panties');
+      const selectedBra = bras.find(b => b.id === state.builder.braId);
+      const selectedPanty = panties.find(p => p.id === state.builder.pantyId);
+
+      if (!selectedBra && !selectedPanty) return;
+
+      const lace = LACE_TYPES.find(l => l.id === state.builder.laceId);
+      const color = LACE_COLORS.find(c => c.id === state.builder.colorId);
+      const size = SIZES.find(s => s.id === state.builder.sizeId);
+
+      const parts = [];
+      if (selectedBra) parts.push(`бюстгальтер «${selectedBra.name}»`);
+      if (selectedPanty) parts.push(`трусики «${selectedPanty.name}»`);
+
+      const price = (selectedBra ? selectedBra.price : 0) + (selectedPanty ? selectedPanty.price : 0);
+      const title = selectedBra && selectedPanty
+        ? `Свой комплект (${selectedBra.name} + ${selectedPanty.name})`
+        : `Изделие (${parts[0]})`;
+
+      addToCart({
+        uid: `custom-${state.builder.braId}-${state.builder.pantyId}-${lace.id}-${color.id}-${size.id}`,
+        title,
+        subtitle: parts.join(' и '),
+        laceName: lace.name,
+        colorName: color.name,
+        colorHex: color.hex,
+        sizeLabel: size.label,
+        price,
+        qty: 1
+      });
+    }
+
+    // =========================================================================
+    // 8. ЭКРАН 3: ИНФО И ИНДИВИДУАЛЬНЫЙ ПОШИВ («КОМПЛЕКТ МЕЧТЫ»)
+    // =========================================================================
+    function renderInfoView() {
+      return `
+        <div class="animate-fade pb-6 space-y-4">
+          <!-- Бордовый блок «Как оформить заказ?» из 2-й страницы каталога -->
+          <div class="rounded-3xl bg-wine text-white p-6 shadow-md">
+            <h2 class="font-serif text-3xl mb-4">Как оформить заказ?</h2>
+            <ol class="space-y-3 text-xs text-white/90 leading-relaxed list-decimal list-inside">
+              <li>Выбрать определенную модель изделия или готовый комплект в разделе <b>«Каталог»</b>.</li>
+              <li>Или создать собственное сочетание в разделе <b>«Конструктор»</b>, выбрав вид и цвет кружева.</li>
+              <li>Оформить корзину — приложение автоматически сформирует сообщение для <b>@veronika_workkk</b>.</li>
+              <li>Я помогу точно определить размер по вашим меркам и отвечу на все волнующие вопросы.</li>
+            </ol>
+
+            <div class="mt-5 pt-4 border-t border-white/15">
+              <div class="font-serif text-xl mb-1">Пример сообщения</div>
+              <p class="text-xs italic text-white/80 leading-relaxed">
+                «Вероника, привет! Хочу заказать у тебя комплект, состоящий из бюстгальтера Белла и трусиков Ванда. Получится его сделать из кружева шантильи 1.1?»
+              </p>
+            </div>
+          </div>
+
+          <!-- Блок P.S. и Пошив комплекта мечты -->
+          <div class="rounded-3xl bg-white border border-wine/15 p-6 text-center">
+            <div class="font-serif text-3xl text-wine mb-3">P.S.</div>
+            <div class="space-y-3 text-xs text-wine-muted leading-relaxed">
+              <p>К заказу доступны как полноценные комплекты, состоящие из пояса, бюстгальтера и трусиков, так и отдельные изделия.</p>
+              <p>Вы можете заказать готовые комплекты, представленные в каталоге, или создать собственный, выбрав понравившееся кружево и модели изделий.</p>
+              <p class="text-wine font-medium">
+                Если вы увидели комплект мечты в интернете и хотите получить похожий, сшитый специально для вас — напишите мне в личные сообщения, и мы подробнее обсудим все детали!
+              </p>
+            </div>
+
+            <a href="https://t.me/veronika_workkk?text=${encodeURIComponent('Вероника, привет! У меня есть фото/идея комплекта мечты, хочу обсудить индивидуальный пошив ✨')}"
+               target="_blank"
+               class="mt-5 inline-flex items-center justify-center gap-2 w-full py-3.5 rounded-2xl bg-wine text-white text-xs font-medium shadow-sm active:scale-[0.99] transition">
+              <span>Написать Веронике (@veronika_workkk)</span>
+            </a>
+          </div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 9. ЭКРАН 4: КОРЗИНА И ОФОРМЛЕНИЕ ЗАКАЗА В TELEGRAM
+    // =========================================================================
+    function addToCart(newItem) {
+      triggerHaptic('success');
+      const existing = state.cart.find(i => i.uid === newItem.uid);
+      if (existing) {
+        existing.qty += 1;
+      } else {
+        state.cart.push(newItem);
+      }
+      updateCartBadges();
+      showToast('Добавлено в корзину');
+    }
+
+    function changeCartQty(index, delta) {
+      triggerHaptic('light');
+      state.cart[index].qty += delta;
+      if (state.cart[index].qty <= 0) {
+        state.cart.splice(index, 1);
+      }
+      renderApp();
+    }
+
+    function updateCheckoutField(field, value) {
+      state.checkout[field] = value;
+      const previewEl = document.getElementById('order-message-preview');
+      if (previewEl) {
+        previewEl.textContent = generateOrderMessage();
+      }
+    }
+
+    function generateOrderMessage() {
+      const namePart = state.checkout.name.trim() ? ` Меня зовут ${state.checkout.name.trim()}.` : '';
+      let text = `Вероника, привет!${namePart} Хочу оформить заказ в Winail_lingerie:\n\n`;
+
+      state.cart.forEach((item, idx) => {
+        text += `${idx + 1}. ${item.title} (${item.qty} шт.) — ${(item.price * item.qty).toLocaleString('ru-RU')} ₽\n`;
+        text += `   • Кружево: ${item.laceName}, цвет: ${item.colorName}\n`;
+        text += `   • Размер: ${item.sizeLabel}\n`;
+      });
+
+      const total = state.cart.reduce((s, i) => s + i.price * i.qty, 0);
+      text += `\nИтого: ${total.toLocaleString('ru-RU')} ₽`;
+
+      if (state.checkout.contact.trim()) {
+        text += `\nКонтакт для связи: ${state.checkout.contact.trim()}`;
+      }
+      if (state.checkout.comment.trim()) {
+        text += `\nКомментарий / мерки: ${state.checkout.comment.trim()}`;
+      }
+
+      text += `\n\nПодскажи, пожалуйста, по наличию кружева и срокам пошива?`;
+      return text;
+    }
+
+    function copyOrderText() {
+      const text = generateOrderMessage();
+      const textarea = document.createElement('textarea');
+      textarea.value = text;
+      textarea.style.position = 'fixed';
+      textarea.style.opacity = '0';
+      document.body.appendChild(textarea);
+      textarea.select();
+      try {
+        document.execCommand('copy');
+        triggerHaptic('success');
+        showToast('Текст заказа скопирован!');
+      } catch (e) {
+        showToast('Не удалось скопировать');
+      }
+      document.body.removeChild(textarea);
+    }
+
+    function sendOrderToTelegram() {
+      triggerHaptic('success');
+      const text = generateOrderMessage();
+      const url = `https://t.me/veronika_workkk?text=${encodeURIComponent(text)}`;
+      if (tg && tg.openTelegramLink) {
+        tg.openTelegramLink(url);
+      } else {
+        window.open(url, '_blank');
+      }
+    }
+
+    function renderCartView() {
+      if (state.cart.length === 0) {
+        return `
+          <div class="animate-fade py-16 text-center">
+            <div class="w-16 h-16 rounded-full bg-white border border-wine/15 mx-auto flex items-center justify-center text-wine/50 mb-4">
+              <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5V6a3.75 3.75 0 10-7.5 0v4.5m11.356-1.993l1.263 12c.07.665-.45 1.243-1.119 1.243H4.25a1.125 1.125 0 01-1.12-1.243l1.264-12A1.125 1.125 0 015.513 7.5h12.974c.576 0 1.059.435 1.119 1.007z" />
+              </svg>
+            </div>
+            <h2 class="font-serif text-3xl text-wine">Корзина пока пуста</h2>
+            <p class="text-xs text-wine-muted mt-1.5 max-w-xs mx-auto">
+              Выберите готовый комплект в каталоге или соберите свой собственный в конструкторе
+            </p>
+            <div class="mt-6 flex justify-center gap-2.5">
+              <button onclick="switchTab('catalog')" class="px-5 py-2.5 rounded-full bg-wine text-white text-xs font-medium">
+                Перейти в каталог
+              </button>
+              <button onclick="switchTab('builder')" class="px-5 py-2.5 rounded-full bg-white border border-wine/25 text-wine text-xs font-medium">
+                Конструктор
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      const totalSum = state.cart.reduce((sum, item) => sum + item.price * item.qty, 0);
+
+      return `
+        <div class="animate-fade pb-8">
+          <h2 class="font-serif text-3xl text-wine mb-3">Ваш заказ</h2>
+
+          <!-- Список выбранных позиций -->
+          <div class="space-y-2.5 mb-5">
+            ${state.cart.map((item, index) => `
+              <div class="bg-white rounded-2xl border border-wine/15 p-3.5 flex items-center justify-between gap-3">
+                <div class="flex-1 min-w-0">
+                  <div class="font-serif text-xl text-wine leading-tight">${item.title}</div>
+                  <div class="flex items-center gap-1.5 text-[11px] text-wine-muted mt-1">
+                    <span class="w-2.5 h-2.5 rounded-full inline-block border border-wine/20 shrink-0" style="background-color: ${item.colorHex}"></span>
+                    <span class="truncate">${item.laceName} • ${item.colorName}</span>
+                  </div>
+                  <div class="text-[11px] text-wine/75 mt-0.5">Размер: <b>${item.sizeLabel}</b></div>
+                  <div class="text-xs font-semibold text-wine mt-1.5">${(item.price * item.qty).toLocaleString('ru-RU')} ₽</div>
+                </div>
+
+                <!-- Счетчик количества -->
+                <div class="flex items-center gap-2 bg-ivory-warm rounded-full px-2 py-1">
+                  <button onclick="changeCartQty(${index}, -1)" class="w-6 h-6 rounded-full bg-white text-wine text-xs font-bold flex items-center justify-center shadow-2xs">−</button>
+                  <span class="text-xs font-semibold text-wine w-4 text-center">${item.qty}</span>
+                  <button onclick="changeCartQty(${index}, 1)" class="w-6 h-6 rounded-full bg-white text-wine text-xs font-bold flex items-center justify-center shadow-2xs">+</button>
+                </div>
+              </div>
+            `).join('')}
+          </div>
+
+          <!-- Итого -->
+          <div class="bg-white rounded-2xl border border-wine/15 p-4 mb-5 flex items-center justify-between">
+            <span class="text-xs uppercase tracking-wider text-wine/70 font-semibold">Итоговая стоимость</span>
+            <span class="font-serif text-2xl text-wine font-semibold">${totalSum.toLocaleString('ru-RU')} руб</span>
+          </div>
+
+          <!-- Данные для заказа -->
+          <div class="bg-white rounded-2xl border border-wine/15 p-4 mb-5 space-y-3">
+            <h3 class="text-xs uppercase tracking-wider text-wine font-semibold">Детали для Вероники</h3>
+            
+            <div>
+              <label class="block text-[11px] text-wine-muted mb-1">Ваше имя</label>
+              <input type="text" value="${state.checkout.name}" oninput="updateCheckoutField('name', this.value)"
+                placeholder="Например, Анна"
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F5] border border-wine/20 text-xs text-wine focus:outline-none focus:border-wine" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-wine-muted mb-1">Telegram @username или телефон</label>
+              <input type="text" value="${state.checkout.contact}" oninput="updateCheckoutField('contact', this.value)"
+                placeholder="@username или +7..."
+                class="w-full px-3.5 py-2.5 rounded-xl bg-[#FAF7F5] border border-wine/20 text-xs text-wine focus:outline-none focus:border-wine" />
+            </div>
+
+            <div>
+              <label class="block text-[11px] text-wine-muted mb-1">Мерки или пожелания по пошиву (необязательно)</label>
+              <textarea rows="2" oninput="updateCheckoutField('comment', this.value)"
+                placeholder="ОГ, ОПГ, ОБ или вопрос по посадке..."
+                class="w-full px-3.5 py-2 rounded-xl bg-[#FAF7F5] border border-wine/20 text-xs text-wine focus:outline-none focus:border-wine">${state.checkout.comment}</textarea>
+            </div>
+          </div>
+
+          <!-- Предпросмотр готового сообщения -->
+          <div class="mb-4">
+            <div class="flex items-center justify-between mb-1.5">
+              <span class="text-[11px] uppercase tracking-wider text-wine/70 font-semibold">Сформированное сообщение:</span>
+              <button onclick="copyOrderText()" class="text-[11px] text-wine underline font-medium">Скопировать</button>
+            </div>
+            <pre id="order-message-preview" class="p-3.5 rounded-2xl bg-ivory-warm border border-wine/15 text-[11px] text-wine whitespace-pre-wrap font-sans leading-relaxed">${generateOrderMessage()}</pre>
+          </div>
+
+          <!-- Кнопки отправки -->
+          <div class="space-y-2.5">
+            <button onclick="sendOrderToTelegram()"
+              class="w-full py-3.5 rounded-2xl bg-wine text-white font-medium text-sm shadow-md active:scale-[0.99] transition flex items-center justify-center gap-2">
+              <span>Отправить заказ @veronika_workkk в Telegram</span>
+            </button>
+
+            <button onclick="copyOrderText()"
+              class="w-full py-3 rounded-2xl bg-white border border-wine/25 text-wine font-medium text-xs active:scale-[0.99] transition">
+              Скопировать текст заказа
+            </button>
+          </div>
+        </div>
+      `;
+    }
+
+    // Закрытие модального окна по клику на фон
+    document.getElementById('product-modal').addEventListener('click', (e) => {
+      if (e.target.id === 'product-modal') closeProductModal();
+    });
+
+    // Первый рендер
+    renderApp();
+  </script>
+</body>
+</html>
